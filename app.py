@@ -15,6 +15,9 @@ import matplotlib.pyplot as plt
 import matplotlib
 matplotlib.use('Agg')  # Use non-interactive backend
 
+# Import the form data processor
+from form_data_processor import FormDataProcessor, validate_form_data
+
 app = Flask(__name__)
 app.secret_key = secrets.token_hex(16)  # This generates a random 32-character hex string
 
@@ -634,93 +637,114 @@ def submit_test():
 @login_required
 @student_required
 def enter_details():
-    """Render student details form - Enhanced version"""
-    return render_template('index_enhanced.html')
+    """Render student details form - Professional Enhanced version"""
+    return render_template('index_enhanced_pro.html')
 
 @app.route('/predict', methods=['POST'])
 @login_required
 @student_required
 def predict():
-    """Handle career prediction request"""
+    """Handle career prediction request with comprehensive validation"""
     try:
-        # Get data from form
-        data = request.form.to_dict()
-        print("\n" + "="*60)
-        print("📝 RAW FORM DATA RECEIVED")
-        print("="*60)
-        for key, value in data.items():
-            print(f"  {key}: {value}")
+        print("\n" + "="*80)
+        print("🚀 CAREER PREDICTION REQUEST")
+        print("="*80)
         
-        # Add student info
-        data['student_name'] = session['username']
+        # Get raw form data
+        print("\n📝 Step 1: Receiving form data...")
+        form_data = request.form.to_dict()
         
-        # Define numeric fields to convert
-        numeric_fields = [
-            'gpa', 'math_score', 'science_score', 'english_score',
-            'computer_score', 'social_score', 'logical_reasoning',
-            'verbal_ability', 'quantitative_aptitude', 'openness',
-            'conscientiousness', 'extraversion', 'agreeableness',
-            'neuroticism', 'interest_tech', 'interest_business',
-            'interest_creative', 'interest_science', 'programming_skill',
-            'communication_skill', 'analytical_skill', 'leadership_skill',
-            'extracurricular_hours'
-        ]
+        # Get multi-select values (hobbies, priorities)
+        form_data['hobbies'] = request.form.getlist('hobbies')
+        form_data['career_priorities'] = request.form.getlist('career_priorities')
         
-        # Convert numeric fields
-        processed_data = {}
-        for field in numeric_fields:
-            if field in data and data[field]:
-                try:
-                    processed_data[field] = float(data[field])
-                except (ValueError, TypeError):
-                    processed_data[field] = 0.0
-            else:
-                processed_data[field] = 0.0
+        print(f"✓ Received {len(form_data)} form fields")
+        print(f"  - Hobbies selected: {len(form_data.get('hobbies', []))}")
+        print(f"  - Career priorities: {len(form_data.get('career_priorities', []))}")
         
-        # Add categorical fields
-        processed_data['stream'] = data.get('stream', 'Science')
-        processed_data['personality_type'] = data.get('personality_type', 'Analytical')
+        # Step 2: Validate form data
+        print("\n✓ Step 2: Validating form data...")
+        is_valid, errors = validate_form_data(form_data)
+        if not is_valid:
+            print(f"❌ Validation failed with {len(errors)} errors:")
+            for error in errors:
+                print(f"   - {error}")
+            return jsonify({
+                'success': False,
+                'error': 'Form validation failed',
+                'details': errors
+            }), 400
+        print("✓ All validations passed")
         
-        # Add internship experience
-        internship = data.get('internship_experience', 'no')
-        processed_data['internship_experience'] = 1 if internship == 'yes' else 0
+        # Step 3: Process form data using comprehensive processor
+        print("\n✓ Step 3: Processing form data...")
+        processor = FormDataProcessor()
+        processed_data = processor.process(form_data)
+        print("✓ Data processing complete")
         
-        print("\n" + "="*60)
-        print("📊 PROCESSED DATA")
-        print("="*60)
-        for key, value in processed_data.items():
-            print(f"  {key}: {value} ({type(value).__name__})")
+        # Step 4: Prepare data for ML model
+        print("\n✓ Step 4: Preparing features for ML model...")
+        student_name = form_data.get('student_name', session['username'])
         
-        # Make prediction
+        # Create feature vector in correct order for model
+        # The model expects specific features in specific order
+        model_input = prepared_data = pd.DataFrame([processed_data])
+        print(f"✓ Created feature matrix: {model_input.shape}")
+        
+        # Step 5: Make prediction
+        print("\n✓ Step 5: Making career prediction...")
         result = predictor.predict(processed_data)
         
-        if result.get('success', False):
-            # Save prediction to database
+        if not result.get('success', False):
+            error_msg = result.get('error', 'Unknown prediction error')
+            print(f"❌ Prediction failed: {error_msg}")
+            return jsonify({
+                'success': False,
+                'error': error_msg
+            }), 500
+        
+        print(f"✓ Prediction successful!")
+        print(f"  - Top career: {result.get('predicted_career')}")
+        print(f"  - Confidence: {result.get('confidence', 0):.2%}")
+        
+        # Step 6: Save prediction to database
+        print("\n✓ Step 6: Saving to database...")
+        try:
             conn = sqlite3.connect('users.db')
             c = conn.cursor()
             c.execute("""INSERT INTO predictions 
                          (user_id, student_name, predicted_career, confidence, input_data, created_at)
                          VALUES (?, ?, ?, ?, ?, ?)""",
-                      (session['user_id'], session['username'], 
+                      (session['user_id'], student_name, 
                        result['predicted_career'], result['confidence'],
-                       json.dumps(processed_data), datetime.now()))
+                       json.dumps(processed_data, default=str), datetime.now()))
             conn.commit()
+            prediction_id = c.lastrowid
             conn.close()
-            
-            # Render result page
-            return render_template('result.html', result=result)
-        else:
-            error_msg = result.get('error', 'Unknown error')
-            print(f"❌ Prediction failed: {error_msg}")
-            return render_template('index_enhanced.html', 
-                                 error=f"Prediction failed: {error_msg}")
+            print(f"✓ Prediction saved (ID: {prediction_id})")
+        except Exception as db_error:
+            print(f"⚠️  Database save failed: {str(db_error)}")
+            # Don't fail the entire request if DB save fails
+            prediction_id = None
+        
+        # Step 7: Return results
+        print("\n" + "="*80)
+        print("✅ PREDICTION COMPLETE")
+        print("="*80)
+        
+        result['student_name'] = student_name
+        result['prediction_id'] = prediction_id
+        
+        return render_template('result.html', result=result)
     
     except Exception as e:
-        print(f"❌ Exception in predict route: {str(e)}")
+        print(f"\n❌ UNEXPECTED ERROR: {str(e)}")
         import traceback
         traceback.print_exc()
-        return render_template('index_enhanced.html', 
-                             error=f"System Error: {str(e)}")
+        return jsonify({
+            'success': False,
+            'error': f"System error: {str(e)}"
+        }), 500
 
 @app.route('/download-report')
 @login_required
