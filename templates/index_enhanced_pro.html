@@ -1,0 +1,1270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Professional Career Assessment - CareerPredict Pro v2.0</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --secondary-color: #17a2b8;
+            --success-color: #28a745;
+            --warning-color: #ffc107;
+            --danger-color: #dc3545;
+            --info-color: #17a2b8;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            padding: 20px 0;
+        }
+
+        .navbar {
+            background: var(--primary-gradient);
+            box-shadow: 0 2px 10px rgba(102, 126, 234, 0.3);
+        }
+
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.5rem;
+            color: white !important;
+        }
+
+        .form-container {
+            max-width: 1100px;
+            margin: 30px auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .form-header {
+            background: var(--primary-gradient);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+
+        .form-header h1 {
+            font-weight: 800;
+            margin-bottom: 10px;
+        }
+
+        .progress-container {
+            padding: 30px;
+            background: #f8f9fa;
+        }
+
+        .progress {
+            height: 8px;
+            border-radius: 10px;
+            background-color: #e9ecef;
+        }
+
+        .progress-bar {
+            background: var(--primary-gradient);
+        }
+
+        .step-indicator {
+            display: flex;
+            justify-content: space-between;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-top: 15px;
+        }
+
+        .step {
+            flex: 1;
+            min-width: 80px;
+            text-align: center;
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            background: white;
+            border: 2px solid #e9ecef;
+            transition: all 0.3s ease;
+        }
+
+        .step.active {
+            background: var(--primary-gradient);
+            color: white;
+            border-color: #667eea;
+        }
+
+        .step.completed {
+            background: var(--success-color);
+            color: white;
+        }
+
+        .form-section {
+            padding: 40px;
+            display: none;
+        }
+
+        .form-section.active {
+            display: block;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 3px solid var(--primary-gradient);
+        }
+
+        .section-subtitle {
+            font-size: 0.95rem;
+            color: #666;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-label {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .required-badge {
+            color: var(--danger-color);
+            font-weight: 700;
+        }
+
+        .optional-badge {
+            font-size: 0.8rem;
+            color: #999;
+            font-weight: 500;
+        }
+
+        .form-control, .form-select {
+            border-radius: 8px;
+            border: 2px solid #e9ecef;
+            padding: 12px 15px;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-control:focus, .form-select:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+        }
+
+        .form-control.is-invalid {
+            border-color: var(--danger-color);
+            background-image: none;
+        }
+
+        .form-control.is-valid {
+            border-color: var(--success-color);
+            background-image: none;
+        }
+
+        .validation-message {
+            font-size: 0.85rem;
+            margin-top: 5px;
+            display: none;
+            font-weight: 500;
+        }
+
+        .validation-message.error {
+            color: var(--danger-color);
+            display: block;
+        }
+
+        .validation-message.success {
+            color: var(--success-color);
+            display: block;
+        }
+
+        .validation-message.info {
+            color: var(--info-color);
+            display: block;
+        }
+
+        .field-hint {
+            font-size: 0.85rem;
+            color: #999;
+            margin-top: 5px;
+            font-style: italic;
+        }
+
+        .info-box {
+            background: #e7f3ff;
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            font-size: 0.9rem;
+        }
+
+        .warning-box {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            font-size: 0.9rem;
+            color: #856404;
+        }
+
+        .success-box {
+            background: #d4edda;
+            border-left: 4px solid #28a745;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            font-size: 0.9rem;
+            color: #155724;
+        }
+
+        .row-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .three-column {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .row-grid, .three-column {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .slider-group {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .slider-item {
+            margin-bottom: 20px;
+        }
+
+        .slider-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+
+        .slider-label span:first-child {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .slider-label span:last-child {
+            font-weight: 700;
+            color: #667eea;
+            min-width: 40px;
+            text-align: right;
+        }
+
+        .slider {
+            width: 100%;
+            height: 6px;
+            border-radius: 5px;
+            background: #e9ecef;
+            outline: none;
+            -webkit-appearance: none;
+            cursor: pointer;
+        }
+
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--primary-gradient);
+            cursor: pointer;
+            box-shadow: 0 2px 5px rgba(102, 126, 234, 0.3);
+        }
+
+        .slider::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--primary-gradient);
+            cursor: pointer;
+            border: none;
+            box-shadow: 0 2px 5px rgba(102, 126, 234, 0.3);
+        }
+
+        .checkbox-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .form-check {
+            background: #f8f9fa;
+            padding: 12px 15px;
+            border-radius: 8px;
+            border: 2px solid #e9ecef;
+            transition: all 0.3s ease;
+        }
+
+        .form-check:hover {
+            border-color: #667eea;
+            background: #f0f2ff;
+        }
+
+        .form-check-input {
+            margin-top: 5px;
+            cursor: pointer;
+        }
+
+        .form-check-label {
+            cursor: pointer;
+            margin-bottom: 0;
+            font-weight: 500;
+            color: #333;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 40px;
+            justify-content: space-between;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            font-weight: 600;
+            border-radius: 8px;
+            border: none;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            min-width: 120px;
+        }
+
+        .btn-primary {
+            background: var(--primary-gradient);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #e9ecef;
+            color: #333;
+        }
+
+        .btn-secondary:hover {
+            background: #dee2e6;
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        .stats-box {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            border-left: 4px solid var(--primary-gradient);
+        }
+
+        .stats-box .label {
+            font-weight: 600;
+            color: #666;
+            font-size: 0.85rem;
+        }
+
+        .stats-box .value {
+            font-size: 1.2rem;
+            color: #667eea;
+            font-weight: 700;
+        }
+
+        @media (max-width: 768px) {
+            .form-section {
+                padding: 20px;
+            }
+
+            .form-header {
+                padding: 25px;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+            }
+
+            .three-column {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <i class="fas fa-graduation-cap"></i> CareerPredict Pro
+            </a>
+            <div class="collapse navbar-collapse ms-auto">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/dashboard">Dashboard</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/logout">Logout</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Form -->
+    <div class="form-container">
+        <!-- Header -->
+        <div class="form-header">
+            <h1><i class="fas fa-compass"></i> Comprehensive Career Discovery Assessment</h1>
+            <p>Find your perfect career path with our intelligent assessment (5-10 minutes)</p>
+        </div>
+
+        <!-- Progress -->
+        <div class="progress-container">
+            <div class="progress">
+                <div class="progress-bar" id="progressBar" style="width: 0%"></div>
+            </div>
+            <div class="step-indicator" id="stepIndicator"></div>
+        </div>
+
+        <!-- Form -->
+        <form id="assessmentForm" method="POST" action="/predict">
+
+            <!-- Section 1: Basic Information -->
+            <div class="form-section active" id="section1">
+                <h2 class="section-title"><i class="fas fa-user-circle"></i> About You</h2>
+                <p class="section-subtitle">Basic information to personalize your assessment</p>
+
+                <div class="row-grid">
+                    <div class="form-group">
+                        <label class="form-label">
+                            Full Name <span class="required-badge">*</span>
+                        </label>
+                        <input type="text" class="form-control" name="student_name" placeholder="e.g., Raj Kumar" required>
+                        <div class="validation-message"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">
+                            Email <span class="required-badge">*</span>
+                        </label>
+                        <input type="email" class="form-control" name="email" placeholder="your@email.com" required>
+                        <div class="validation-message"></div>
+                        <div class="field-hint">We'll send your assessment report here</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">
+                            Age <span class="required-badge">*</span>
+                        </label>
+                        <input type="number" class="form-control" name="age" min="14" max="65" placeholder="18" required>
+                        <div class="validation-message"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">
+                            Current Education Level <span class="required-badge">*</span>
+                        </label>
+                        <select class="form-select" name="education_level" required onchange="updateEducationFields()">
+                            <option value="">Select your current level</option>
+                            <option value="Below 10th">Below 10th Grade</option>
+                            <option value="10th Passed">10th Grade Passed</option>
+                            <option value="12th Pursuing">12th Grade (Currently Studying)</option>
+                            <option value="12th Passed">12th Grade Passed</option>
+                            <option value="Diploma">Diploma/ITI</option>
+                            <option value="Bachelor">Bachelor's Degree</option>
+                            <option value="Master">Master's Degree</option>
+                            <option value="Working">Working Professional</option>
+                        </select>
+                        <div class="validation-message"></div>
+                    </div>
+                </div>
+
+                <div class="info-box">
+                    <i class="fas fa-info-circle"></i>
+                    Your information is safe and will only be used to personalize your career recommendations.
+                </div>
+            </div>
+
+            <!-- Section 2: Educational Background -->
+            <div class="form-section" id="section2">
+                <h2 class="section-title"><i class="fas fa-book"></i> Academic Performance</h2>
+                <p class="section-subtitle">Share your academic achievements (optional fields can be skipped)</p>
+
+                <div id="academicFields">
+                    <!-- Dynamically populated based on education level -->
+                </div>
+
+                <div class="info-box">
+                    <i class="fas fa-lightbulb"></i>
+                    Strong academic performance helps, but your skills and interests matter most for career success.
+                </div>
+            </div>
+
+            <!-- Section 3: Skills & Strengths -->
+            <div class="form-section" id="section3">
+                <h2 class="section-title"><i class="fas fa-star"></i> Your Strengths (Rate 0-100)</h2>
+                <p class="section-subtitle">Be honest! Rate only what you're genuinely good at</p>
+
+                <div class="slider-group">
+                    <div class="slider-item">
+                        <div class="slider-label">
+                            <span><i class="fas fa-code"></i> Programming / Coding</span>
+                            <span id="val_programming">50</span>
+                        </div>
+                        <input type="range" name="programming_skill" min="0" max="100" value="50" class="slider">
+                    </div>
+
+                    <div class="slider-item">
+                        <div class="slider-label">
+                            <span><i class="fas fa-comments"></i> Communication & Speaking</span>
+                            <span id="val_communication">50</span>
+                        </div>
+                        <input type="range" name="communication_skill" min="0" max="100" value="50" class="slider">
+                    </div>
+
+                    <div class="slider-item">
+                        <div class="slider-label">
+                            <span><i class="fas fa-crown"></i> Leadership & Influence</span>
+                            <span id="val_leadership">50</span>
+                        </div>
+                        <input type="range" name="leadership_skill" min="0" max="100" value="50" class="slider">
+                    </div>
+
+                    <div class="slider-item">
+                        <div class="slider-label">
+                            <span><i class="fas fa-handshake"></i> Teamwork & Collaboration</span>
+                            <span id="val_teamwork">50</span>
+                        </div>
+                        <input type="range" name="teamwork_skill" min="0" max="100" value="50" class="slider">
+                    </div>
+
+                    <div class="slider-item">
+                        <div class="slider-label">
+                            <span><i class="fas fa-puzzle-piece"></i> Problem Solving</span>
+                            <span id="val_problem_solving">50</span>
+                        </div>
+                        <input type="range" name="problem_solving" min="0" max="100" value="50" class="slider">
+                    </div>
+
+                    <div class="slider-item">
+                        <div class="slider-label">
+                            <span><i class="fas fa-lightbulb"></i> Creativity & Innovation</span>
+                            <span id="val_creativity">50</span>
+                        </div>
+                        <input type="range" name="creativity" min="0" max="100" value="50" class="slider">
+                    </div>
+
+                    <div class="slider-item">
+                        <div class="slider-label">
+                            <span><i class="fas fa-chart-line"></i> Data Analysis & Logic</span>
+                            <span id="val_analytical_ability">50</span>
+                        </div>
+                        <input type="range" name="analytical_skill" min="0" max="100" value="50" class="slider">
+                    </div>
+
+                    <div class="slider-item">
+                        <div class="slider-label">
+                            <span><i class="fas fa-handwriting"></i> Writing & Documentation</span>
+                            <span id="val_technical_writing">50</span>
+                        </div>
+                        <input type="range" name="technical_writing" min="0" max="100" value="50" class="slider">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section 4: Interests & Passions -->
+            <div class="form-section" id="section4">
+                <h2 class="section-title"><i class="fas fa-target"></i> Career Interests (1-10 Scale)</h2>
+                <p class="section-subtitle">What kinds of work excite you? Rate your genuine interest level</p>
+
+                <div class="slider-group">
+                    <div class="slider-item">
+                        <div class="slider-label">
+                            <span><i class="fas fa-laptop-code"></i> Technology & Software</span>
+                            <span id="val_technology">5</span>
+                        </div>
+                        <input type="range" name="interest_technology" min="1" max="10" value="5" class="slider">
+                    </div>
+
+                    <div class="slider-item">
+                        <div class="slider-label">
+                            <span><i class="fas fa-briefcase"></i> Business & Management</span>
+                            <span id="val_business">5</span>
+                        </div>
+                        <input type="range" name="interest_business" min="1" max="10" value="5" class="slider">
+                    </div>
+
+                    <div class="slider-item">
+                        <div class="slider-label">
+                            <span><i class="fas fa-flask"></i> Science & Research</span>
+                            <span id="val_science">5</span>
+                        </div>
+                        <input type="range" name="interest_science" min="1" max="10" value="5" class="slider">
+                    </div>
+
+                    <div class="slider-item">
+                        <div class="slider-label">
+                            <span><i class="fas fa-palette"></i> Creative & Design</span>
+                            <span id="val_creative">5</span>
+                        </div>
+                        <input type="range" name="interest_creative" min="1" max="10" value="5" class="slider">
+                    </div>
+
+                    <div class="slider-item">
+                        <div class="slider-label">
+                            <span><i class="fas fa-users"></i> Social & People Work</span>
+                            <span id="val_social">5</span>
+                        </div>
+                        <input type="range" name="interest_social" min="1" max="10" value="5" class="slider">
+                    </div>
+
+                    <div class="slider-item">
+                        <div class="slider-label">
+                            <span><i class="fas fa-heartbeat"></i> Healthcare & Wellness</span>
+                            <span id="val_medical">5</span>
+                        </div>
+                        <input type="range" name="interest_medical" min="1" max="10" value="5" class="slider">
+                    </div>
+
+                    <div class="slider-item">
+                        <div class="slider-label">
+                            <span><i class="fas fa-gavel"></i> Law & Governance</span>
+                            <span id="val_law">5</span>
+                        </div>
+                        <input type="range" name="interest_law" min="1" max="10" value="5" class="slider">
+                    </div>
+
+                    <div class="slider-item">
+                        <div class="slider-label">
+                            <span><i class="fas fa-cogs"></i> Engineering & Manufacturing</span>
+                            <span id="val_engineering">5</span>
+                        </div>
+                        <input type="range" name="interest_engineering" min="1" max="10" value="5" class="slider">
+                    </div>
+
+                    <div class="slider-item">
+                        <div class="slider-label">
+                            <span><i class="fas fa-book"></i> Education & Training</span>
+                            <span id="val_education">5</span>
+                        </div>
+                        <input type="range" name="interest_education" min="1" max="10" value="5" class="slider">
+                    </div>
+
+                    <div class="slider-item">
+                        <div class="slider-label">
+                            <span><i class="fas fa-money-bill"></i> Finance & Economics</span>
+                            <span id="val_finance">5</span>
+                        </div>
+                        <input type="range" name="interest_finance" min="1" max="10" value="5" class="slider">
+                    </div>
+
+                    <div class="slider-item">
+                        <div class="slider-label">
+                            <span><i class="fas fa-globe"></i> Trade & International</span>
+                            <span id="val_trade">5</span>
+                        </div>
+                        <input type="range" name="interest_trade" min="1" max="10" value="5" class="slider">
+                    </div>
+
+                    <div class="slider-item">
+                        <div class="slider-label">
+                            <span><i class="fas fa-film"></i> Media & Entertainment</span>
+                            <span id="val_media">5</span>
+                        </div>
+                        <input type="range" name="interest_media" min="1" max="10" value="5" class="slider">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section 5: Personality & Work Style -->
+            <div class="form-section" id="section5">
+                <h2 class="section-title"><i class="fas fa-heart"></i> Your Personality & Work Style</h2>
+                <p class="section-subtitle">Understand how you work best</p>
+
+                <div class="slider-group">
+                    <div class="slider-item">
+                        <div class="slider-label">
+                            <span>I prefer working with people</span>
+                            <span id="val_people_oriented">50</span>
+                        </div>
+                        <input type="range" name="people_oriented" min="0" max="100" value="50" class="slider">
+                        <div class="field-hint">Team-oriented (0) vs Independent (100)</div>
+                    </div>
+
+                    <div class="slider-item">
+                        <div class="slider-label">
+                            <span>I like structure and rules</span>
+                            <span id="val_structure_oriented">50</span>
+                        </div>
+                        <input type="range" name="structure_oriented" min="0" max="100" value="50" class="slider">
+                        <div class="field-hint">Likes guidelines (0) vs Likes freedom (100)</div>
+                    </div>
+
+                    <div class="slider-item">
+                        <div class="slider-label">
+                            <span>I handle stress well</span>
+                            <span id="val_stress_resilience">50</span>
+                        </div>
+                        <input type="range" name="stress_resilience" min="0" max="100" value="50" class="slider">
+                        <div class="field-hint">Bothers me (0) vs Very resilient (100)</div>
+                    </div>
+
+                    <div class="slider-item">
+                        <div class="slider-label">
+                            <span>I enjoy continuous learning</span>
+                            <span id="val_learning_oriented">50</span>
+                        </div>
+                        <input type="range" name="learning_oriented" min="0" max="100" value="50" class="slider">
+                        <div class="field-hint">Avoid learning (0) vs Love learning (100)</div>
+                    </div>
+
+                    <div class="slider-item">
+                        <div class="slider-label">
+                            <span>I'm entrepreneurial mindset</span>
+                            <span id="val_entrepreneurial">50</span>
+                        </div>
+                        <input type="range" name="entrepreneurial" min="0" max="100" value="50" class="slider">
+                        <div class="field-hint">Employee mindset (0) vs Startup mindset (100)</div>
+                    </div>
+
+                    <div class="slider-item">
+                        <div class="slider-label">
+                            <span>I seek stability & security</span>
+                            <span id="val_stability">50</span>
+                        </div>
+                        <input type="range" name="stability" min="0" max="100" value="50" class="slider">
+                        <div class="field-hint">Risk-taker (0) vs Security-seeker (100)</div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Work Environment Preference <span class="optional-badge">Optional</span></label>
+                    <select class="form-select" name="work_environment">
+                        <option value="">Choose your preferred environment</option>
+                        <option value="Office">Office / Corporate</option>
+                        <option value="Remote">Remote / Work from Home</option>
+                        <option value="Field">Field / Outdoor</option>
+                        <option value="Mix">Mix of Office and Remote</option>
+                        <option value="No Preference">No strong preference</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Section 6: Experience & Achievements -->
+            <div class="form-section" id="section6">
+                <h2 class="section-title"><i class="fas fa-trophy"></i> Experience & Achievements</h2>
+                <p class="section-subtitle">Tell us about your real-world experience (use 0 if none)</p>
+
+                <div class="three-column">
+                    <div class="form-group">
+                        <label class="form-label">Internships Completed <span class="optional-badge">Optional</span></label>
+                        <input type="number" class="form-control" name="internship_count" min="0" max="50" value="0">
+                        <div class="validation-message"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Projects Completed <span class="optional-badge">Optional</span></label>
+                        <input type="number" class="form-control" name="project_count" min="0" max="100" value="0">
+                        <div class="validation-message"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Certifications / Courses <span class="optional-badge">Optional</span></label>
+                        <input type="number" class="form-control" name="certification_count" min="0" max="50" value="0">
+                        <div class="validation-message"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Competition Wins <span class="optional-badge">Optional</span></label>
+                        <input type="number" class="form-control" name="competition_count" min="0" max="50" value="0">
+                        <div class="validation-message"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Leadership Roles <span class="optional-badge">Optional</span></label>
+                        <input type="number" class="form-control" name="leadership_roles" min="0" max="50" value="0">
+                        <div class="validation-message"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Years of Work Experience <span class="optional-badge">Optional</span></label>
+                        <input type="number" class="form-control" name="work_experience_years" min="0" max="60" step="0.5" value="0" placeholder="0.5 for 6 months">
+                        <div class="validation-message"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section 7: Hobbies & Interests -->
+            <div class="form-section" id="section7">
+                <h2 class="section-title"><i class="fas fa-sparkles"></i> Hobbies & Extracurriculars</h2>
+                <p class="section-subtitle">Select activities you regularly participate in</p>
+
+                <div class="form-group">
+                    <label class="form-label">What do you love doing? <span class="optional-badge">Optional</span></label>
+                    <div class="checkbox-group">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="hobbies" value="Coding" id="hobby_coding">
+                            <label class="form-check-label" for="hobby_coding">Coding & Programming</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="hobbies" value="Sports" id="hobby_sports">
+                            <label class="form-check-label" for="hobby_sports">Sports & Athletics</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="hobbies" value="Music" id="hobby_music">
+                            <label class="form-check-label" for="hobby_music">Music & Singing</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="hobbies" value="Art" id="hobby_art">
+                            <label class="form-check-label" for="hobby_art">Art & Painting</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="hobbies" value="Writing" id="hobby_writing">
+                            <label class="form-check-label" for="hobby_writing">Writing & Blogging</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="hobbies" value="Reading" id="hobby_reading">
+                            <label class="form-check-label" for="hobby_reading">Reading & Research</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="hobbies" value="Volunteering" id="hobby_volunteer">
+                            <label class="form-check-label" for="hobby_volunteer">Volunteering & Social Work</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="hobbies" value="Entrepreneurship" id="hobby_startup">
+                            <label class="form-check-label" for="hobby_startup">Business & Entrepreneurship</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="hobbies" value="Travel" id="hobby_travel">
+                            <label class="form-check-label" for="hobby_travel">Travel & Adventure</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="hobbies" value="Cooking" id="hobby_cooking">
+                            <label class="form-check-label" for="hobby_cooking">Cooking & Culinary</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Additional Interests <span class="optional-badge">Tell us more...</span></label>
+                    <textarea class="form-control" name="additional_interests" rows="3" placeholder="Any other hobbies, passions, or interests we should know about?"></textarea>
+                </div>
+            </div>
+
+            <!-- Section 8: Final Thoughts -->
+            <div class="form-section" id="section8">
+                <h2 class="section-title"><i class="fas fa-lightbulb"></i> Your Career Vision</h2>
+                <p class="section-subtitle">Help us understand your career aspirations</p>
+
+                <div class="form-group">
+                    <label class="form-label">What's most important in your career? <span class="optional-badge">Optional</span></label>
+                    <div class="checkbox-group">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="career_priorities" value="High Salary" id="pri_salary">
+                            <label class="form-check-label" for="pri_salary">High Salary</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="career_priorities" value="Work-Life Balance" id="pri_balance">
+                            <label class="form-check-label" for="pri_balance">Work-Life Balance</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="career_priorities" value="Helping Others" id="pri_help">
+                            <label class="form-check-label" for="pri_help">Helping Others</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="career_priorities" value="Job Security" id="pri_security">
+                            <label class="form-check-label" for="pri_security">Job Security</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="career_priorities" value="Creativity" id="pri_creativity">
+                            <label class="form-check-label" for="pri_creativity">Creativity</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="career_priorities" value="Innovation" id="pri_innovation">
+                            <label class="form-check-label" for="pri_innovation">Innovation</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="career_priorities" value="Leadership" id="pri_leadership">
+                            <label class="form-check-label" for="pri_leadership">Leadership Opportunities</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="career_priorities" value="Learning" id="pri_learning">
+                            <label class="form-check-label" for="pri_learning">Continuous Learning</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Any specific career in mind? <span class="optional-badge">Optional</span></label>
+                    <input type="text" class="form-control" name="career_interest_specific" placeholder="e.g., Software Engineer, Doctor, Entrepreneur...">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">What are your biggest career challenges? <span class="optional-badge">Optional</span></label>
+                    <textarea class="form-control" name="career_challenges" rows="3" placeholder="e.g., Uncertain about field, Lack of experience, Family pressure, etc."></textarea>
+                </div>
+
+                <div class="success-box">
+                    <i class="fas fa-check-circle"></i>
+                    Almost done! Review your answers and submit to get personalized career recommendations.
+                </div>
+            </div>
+
+            <!-- Navigation -->
+            <div style="padding: 0 40px 40px; display: flex; justify-content: space-between; gap: 15px;">
+                <button type="button" id="prevBtn" class="btn btn-secondary" onclick="previousSection()" style="display:none;">
+                    <i class="fas fa-arrow-left"></i> Previous
+                </button>
+                <div></div>
+                <button type="button" id="nextBtn" class="btn btn-primary" onclick="nextSection()">
+                    Next <i class="fas fa-arrow-right"></i>
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let currentSection = 1;
+        const totalSections = 8;
+
+        // Comprehensive validation rules
+        const validationRules = {
+            'student_name': {
+                rules: [
+                    { type: 'required', message: 'Name is required' },
+                    { type: 'minlength', value: 2, message: 'Name must be at least 2 characters' },
+                    { type: 'pattern', value: /^[a-zA-Z\s]+$/, message: 'Name can only contain letters and spaces' }
+                ]
+            },
+            'email': {
+                rules: [
+                    { type: 'required', message: 'Email is required' },
+                    { type: 'email', message: 'Please enter a valid email address' }
+                ]
+            },
+            'age': {
+                rules: [
+                    { type: 'required', message: 'Age is required' },
+                    { type: 'min', value: 14, message: 'Age must be at least 14' },
+                    { type: 'max', value: 65, message: 'Age must be 65 or less' }
+                ]
+            },
+            'education_level': {
+                rules: [
+                    { type: 'required', message: 'Education level is required' }
+                ]
+            }
+        };
+
+        function initializeForm() {
+            initializeSliders();
+            initializeProgress();
+            addRealTimeValidation();
+        }
+
+        function initializeSliders() {
+            const allSliders = document.querySelectorAll('input[type="range"]');
+            
+            allSliders.forEach(slider => {
+                slider.addEventListener('input', function() {
+                    const name = this.name;
+                    let displayId = null;
+
+                    // Map for special IDs
+                    const idMap = {
+                        'interest_technology': 'val_technology',
+                        'interest_business': 'val_business',
+                        'interest_science': 'val_science',
+                        'interest_creative': 'val_creative',
+                        'interest_social': 'val_social',
+                        'interest_medical': 'val_medical',
+                        'interest_law': 'val_law',
+                        'interest_engineering': 'val_engineering',
+                        'interest_education': 'val_education',
+                        'interest_finance': 'val_finance',
+                        'interest_trade': 'val_trade',
+                        'interest_media': 'val_media'
+                    };
+
+                    if (idMap.hasOwnProperty(name)) {
+                        displayId = idMap[name];
+                    } else if (name.endsWith('_skill')) {
+                        displayId = `val_${name.replace('_skill', '')}`;
+                    } else if (name.endsWith('_oriented') || name === 'stress_resilience' || name === 'learning_oriented' || name === 'entrepreneurial' || name === 'stability') {
+                        displayId = `val_${name}`;
+                    }
+
+                    if (displayId) {
+                        const elem = document.getElementById(displayId);
+                        if (elem) elem.textContent = this.value;
+                    }
+                });
+
+                slider.dispatchEvent(new Event('input'));
+            });
+        }
+
+        function addRealTimeValidation() {
+            const form = document.getElementById('assessmentForm');
+            const inputs = form.querySelectorAll('input, select, textarea');
+
+            inputs.forEach(input => {
+                input.addEventListener('blur', function() {
+                    validateField(this);
+                });
+
+                input.addEventListener('input', function() {
+                    if (this.classList.contains('is-invalid')) {
+                        validateField(this);
+                    }
+                });
+            });
+        }
+
+        function validateField(field) {
+            const rule = validationRules[field.name];
+            const messageEl = field.closest('.form-group')?.querySelector('.validation-message');
+
+            if (!rule) return true;
+
+            for (let validation of rule.rules) {
+                let isValid = false;
+
+                switch(validation.type) {
+                    case 'required':
+                        isValid = field.value.trim() !== '';
+                        break;
+                    case 'email':
+                        isValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(field.value);
+                        break;
+                    case 'minlength':
+                        isValid = field.value.length >= validation.value;
+                        break;
+                    case 'min':
+                        isValid = parseInt(field.value) >= validation.value;
+                        break;
+                    case 'max':
+                        isValid = parseInt(field.value) <= validation.value;
+                        break;
+                    case 'pattern':
+                        isValid = validation.value.test(field.value);
+                        break;
+                }
+
+                if (!isValid) {
+                    field.classList.remove('is-valid');
+                    field.classList.add('is-invalid');
+                    if (messageEl) {
+                        messageEl.textContent = validation.message;
+                        messageEl.className = 'validation-message error';
+                    }
+                    return false;
+                }
+            }
+
+            field.classList.remove('is-invalid');
+            if (field.value.trim()) {
+                field.classList.add('is-valid');
+            }
+            if (messageEl) {
+                messageEl.textContent = '';
+                messageEl.className = 'validation-message';
+            }
+            return true;
+        }
+
+        function initializeProgress() {
+            const container = document.getElementById('stepIndicator');
+            container.innerHTML = '';
+            
+            const steps = [
+                'About You',
+                'Academic',
+                'Skills',
+                'Interests',
+                'Personality',
+                'Experience',
+                'Hobbies',
+                'Vision'
+            ];
+
+            steps.forEach((step, i) => {
+                const stepEl = document.createElement('div');
+                stepEl.className = `step ${i === 0 ? 'active' : ''}`;
+                stepEl.textContent = step;
+                container.appendChild(stepEl);
+            });
+
+            updateProgress();
+        }
+
+        function updateProgress() {
+            const progress = (currentSection / totalSections) * 100;
+            document.getElementById('progressBar').style.width = progress + '%';
+
+            const steps = document.querySelectorAll('.step');
+            steps.forEach((step, i) => {
+                if (i < currentSection - 1) {
+                    step.classList.add('completed');
+                    step.classList.remove('active');
+                } else if (i === currentSection - 1) {
+                    step.classList.add('active');
+                    step.classList.remove('completed');
+                } else {
+                    step.classList.remove('active', 'completed');
+                }
+            });
+
+            updateNavButtons();
+        }
+
+        function updateNavButtons() {
+            document.getElementById('prevBtn').style.display = currentSection === 1 ? 'none' : 'block';
+            const nextBtn = document.getElementById('nextBtn');
+            if (currentSection === totalSections) {
+                nextBtn.innerHTML = 'Submit Assessment <i class="fas fa-check"></i>';
+            } else {
+                nextBtn.innerHTML = 'Next <i class="fas fa-arrow-right"></i>';
+            }
+        }
+
+        function validateCurrentSection() {
+            const section = document.querySelector(`#section${currentSection}`);
+            const requiredInputs = section.querySelectorAll('[required]');
+            let isValid = true;
+
+            requiredInputs.forEach(input => {
+                if (!validateField(input)) {
+                    isValid = false;
+                }
+            });
+
+            return isValid;
+        }
+
+        function nextSection() {
+            if (!validateCurrentSection()) {
+                alert('Please fill in all required fields in this section');
+                return;
+            }
+
+            if (currentSection < totalSections) {
+                currentSection++;
+                showSection();
+            } else {
+                document.getElementById('assessmentForm').submit();
+            }
+        }
+
+        function previousSection() {
+            if (currentSection > 1) {
+                currentSection--;
+                showSection();
+            }
+        }
+
+        function showSection() {
+            document.querySelectorAll('.form-section').forEach(sec => {
+                sec.classList.remove('active');
+            });
+            document.getElementById(`section${currentSection}`).classList.add('active');
+            updateProgress();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function updateEducationFields() {
+            const level = document.querySelector('[name="education_level"]').value;
+            const container = document.getElementById('academicFields');
+            let html = '';
+
+            if (level.includes('10') || level.includes('12')) {
+                html = `
+                    <div class="row-grid">
+                        <div class="form-group">
+                            <label class="form-label">10th Score (0-100) <span class="optional-badge">Optional</span></label>
+                            <input type="number" class="form-control" name="grade_10_score" min="0" max="100" placeholder="85">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">12th Score (0-100) <span class="optional-badge">Optional</span></label>
+                            <input type="number" class="form-control" name="grade_12_score" min="0" max="100" placeholder="88">
+                        </div>
+                    </div>
+                `;
+            }
+
+            if (level.includes('Bachelor') || level.includes('Master')) {
+                html += `
+                    <div class="row-grid">
+                        <div class="form-group">
+                            <label class="form-label">College/University GPA <span class="optional-badge">Optional</span></label>
+                            <input type="number" class="form-control" name="gpa" min="0" max="4" step="0.01" placeholder="3.5">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Course/Stream <span class="optional-badge">Optional</span></label>
+                            <input type="text" class="form-control" name="course_stream" placeholder="e.g., B.Tech CS, B.Comm, BA Psychology">
+                        </div>
+                    </div>
+                `;
+            }
+
+            container.innerHTML = html || '<p class="text-muted">No additional academic details needed for your level</p>';
+        }
+
+        // Initialize on load
+        document.addEventListener('DOMContentLoaded', () => {
+            initializeForm();
+            updateEducationFields();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enter Details - Career Prediction System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <i class="fas fa-graduation-cap"></i> CareerPredict Pro
+            </a>
+            <div class="navbar-nav ms-auto">
+                <a class="nav-link" href="/dashboard">
+                    <i class="fas fa-tachometer-alt"></i> Dashboard
+                </a>
+                <a class="nav-link" href="/logout">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <section class="py-5 bg-light">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-lg-10">
+                    <div class="card shadow">
+                        <div class="card-header bg-primary text-white">
+                            <h3 class="mb-0">
+                                <i class="fas fa-user-graduate"></i> Student Information Form
+                            </h3>
+                        </div>
+                        <div class="card-body">
+                            {% if error %}
+                            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                                {{ error }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                            </div>
+                            {% endif %}
+
+                            <form method="POST" action="/predict" id="careerForm">
+                                <!-- Academic Information -->
+                                <div class="mb-4">
+                                    <h5 class="border-bottom pb-2">
+                                        <i class="fas fa-book"></i> Academic Information
+                                    </h5>
+                                    <div class="row">
+                                        <div class="col-md-4 mb-3">
+                                            <label for="gpa" class="form-label">GPA (0-10 Scale)</label>
+                                            <input type="number" class="form-control" id="gpa" name="gpa"
+                                                   value="8.5" min="0" max="10" step="0.1" required>
+                                        </div>
+                                        <div class="col-md-4 mb-3">
+                                            <label for="math_score" class="form-label">Mathematics Score</label>
+                                            <input type="number" class="form-control" id="math_score" name="math_score"
+                                                   value="85" min="0" max="100" required>
+                                        </div>
+                                        
+                                        <div class="col-md-4 mb-3">
+                                            <label for="science_score" class="form-label">Science Score</label>
+                                            <input type="number" class="form-control" id="science_score" name="science_score"
+                                                   value="82" min="0" max="100" required>
+                                        </div>
+                                        <div class="col-md-4 mb-3">
+                                            <label for="english_score" class="form-label">English Score</label>
+                                            <input type="number" class="form-control" id="english_score" name="english_score"
+                                                   value="78" min="0" max="100" required>
+                                        </div>
+                                        <div class="col-md-4 mb-3">
+                                            <label for="computer_score" class="form-label">Marathi Score</label>
+                                            <input type="number" class="form-control" id="computer_score" name="computer_score"
+                                                   value="90" min="0" max="100" required>
+                                        </div>
+                                        <div class="col-md-4 mb-3">
+                                            <label for="social_score" class="form-label">Social Studies Score</label>
+                                            <input type="number" class="form-control" id="social_score" name="social_score"
+                                                   value="75" min="0" max="100" required>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Aptitude Scores -->
+                                <div class="mb-4">
+                                    <h5 class="border-bottom pb-2">
+                                        <i class="fas fa-brain"></i> Aptitude & Reasoning
+                                    </h5>
+                                    <div class="row">
+                                        <div class="col-md-4 mb-3">
+                                            <label for="logical_reasoning" class="form-label">Logical Reasoning (0-100)</label>
+                                            <input type="range" class="form-range" id="logical_reasoning_range"
+                                                   min="0" max="100" value="75" 
+                                                   oninput="document.getElementById('logical_reasoning').value = this.value">
+                                            <input type="number" class="form-control" id="logical_reasoning" 
+                                                   name="logical_reasoning" value="75" min="0" max="100" readonly>
+                                        </div>
+                                        <div class="col-md-4 mb-3">
+                                            <label for="verbal_ability" class="form-label">Verbal Ability (0-100)</label>
+                                            <input type="range" class="form-range" id="verbal_ability_range"
+                                                   min="0" max="100" value="85"
+                                                   oninput="document.getElementById('verbal_ability').value = this.value">
+                                            <input type="number" class="form-control" id="verbal_ability" 
+                                                   name="verbal_ability" value="85" min="0" max="100" readonly>
+                                        </div>
+                                        <div class="col-md-4 mb-3">
+                                            <label for="quantitative_aptitude" class="form-label">Quantitative Aptitude (0-100)</label>
+                                            <input type="range" class="form-range" id="quantitative_aptitude_range"
+                                                   min="0" max="100" value="60"
+                                                   oninput="document.getElementById('quantitative_aptitude').value = this.value">
+                                            <input type="number" class="form-control" id="quantitative_aptitude" 
+                                                   name="quantitative_aptitude" value="60" min="0" max="100" readonly>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Personality Traits -->
+                                <div class="mb-4">
+                                    <h5 class="border-bottom pb-2">
+                                        <i class="fas fa-user-tie"></i> Personality Assessment
+                                    </h5>
+                                    <div class="row">
+                                        <div class="col-md-4 mb-3">
+                                            <label for="openness" class="form-label">Openness to Experience (1-5)</label>
+                                            <input type="range" class="form-range" id="openness_range" min="" max="5" value="3"
+                                                   oninput="document.getElementById('openness').value = this.value">
+                                            <input type="number" class="form-control" id="openness" name="openness"
+                                                   value="3" min="1" max="5" readonly>
+                                        </div>
+                                        <div class="col-md-4 mb-3">
+                                            <label for="conscientiousness" class="form-label">Conscientiousness (1-5)</label>
+                                            <input type="range" class="form-range" id="conscientiousness_range" min="1" max="5" value="2"
+                                                   oninput="document.getElementById('conscientiousness').value = this.value">
+                                            <input type="number" class="form-control" id="conscientiousness" name="conscientiousness"
+                                                   value="2" min="1" max="5" readonly>
+                                        </div>
+                                        <div class="col-md-4 mb-3">
+                                            <label for="extraversion" class="form-label">Extraversion (1-5)</label>
+                                            <input type="range" class="form-range" id="extraversion_range" min="1" max="5" value="3"
+                                                   oninput="document.getElementById('extraversion').value = this.value">
+                                            <input type="number" class="form-control" id="extraversion" name="extraversion"
+                                                   value="5" min="1" max="5" readonly>
+                                        </div>
+                                        <div class="col-md-4 mb-3">
+                                            <label for="agreeableness" class="form-label">Agreeableness (1-5)</label>
+                                            <input type="range" class="form-range" id="agreeableness_range" min="1" max="5" value="4"
+                                                   oninput="document.getElementById('agreeableness').value = this.value">
+                                            <input type="number" class="form-control" id="agreeableness" name="agreeableness"
+                                                   value="4" min="1" max="4" readonly>
+                                        </div>
+                                        <div class="col-md-4 mb-3">
+                                            <label for="neuroticism" class="form-label">Neuroticism (1-5, Lower is better)</label>
+                                            <input type="range" class="form-range" id="neuroticism_range" min="1" max="5" value="5"
+                                                   oninput="document.getElementById('neuroticism').value = this.value">
+                                            <input type="number" class="form-control" id="neuroticism" name="neuroticism"
+                                                   value="3" min="1" max="5" readonly>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Interests -->
+                                <div class="mb-4">
+                                    <h5 class="border-bottom pb-2">
+                                        <i class="fas fa-heart"></i> Career Interests
+                                    </h5>
+                                    <div class="row">
+                                        <div class="col-md-3 mb-3">
+                                            <label for="interest_tech" class="form-label">Technology (0-100)</label>
+                                            <input type="range" class="form-range" id="interest_tech_range" min="0" max="100" value="75"
+                                                   oninput="document.getElementById('interest_tech').value = this.value">
+                                            <input type="number" class="form-control" id="interest_tech" name="interest_tech" 
+                                                   value="75" min="0" max="100" readonly>
+                                        </div>
+                                        <div class="col-md-3 mb-3">
+                                            <label for="interest_business" class="form-label">Business (0-100)</label>
+                                            <input type="range" class="form-range" id="interest_business_range" min="0" max="100" value="75"
+                                                   oninput="document.getElementById('interest_business').value = this.value">
+                                            <input type="number" class="form-control" id="interest_business" name="interest_business" 
+                                                   value="75" min="0" max="100" readonly>
+                                        </div>
+                                        <div class="col-md-3 mb-3">
+                                            <label for="interest_creative" class="form-label">Creative Arts (0-100)</label>
+                                            <input type="range" class="form-range" id="interest_creative_range" min="0" max="100" value="75"
+                                                   oninput="document.getElementById('interest_creative').value = this.value">
+                                            <input type="number" class="form-control" id="interest_creative" name="interest_creative" 
+                                                   value="75" min="0" max="100" readonly>
+                                        </div>
+                                        <div class="col-md-3 mb-3">
+                                            <label for="interest_science" class="form-label">Science & Research (0-100)</label>
+                                            <input type="range" class="form-range" id="interest_science_range" min="0" max="100" value="75"
+                                                   oninput="document.getElementById('interest_science').value = this.value">
+                                            <input type="number" class="form-control" id="interest_science" name="interest_science" 
+                                                   value="75" min="0" max="100" readonly>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Skills -->
+                                <div class="mb-4">
+                                    <h5 class="border-bottom pb-2">
+                                        <i class="fas fa-tools"></i> Skills Assessment
+                                    </h5>
+                                    <div class="row">
+                                        <div class="col-md-3 mb-3">
+                                            <label for="programming_skill" class="form-label">Programming (0-100)</label>
+                                            <input type="range" class="form-range" id="programming_skill_range" min="0" max="100" value="75"
+                                                   oninput="document.getElementById('programming_skill').value = this.value">
+                                            <input type="number" class="form-control" id="programming_skill" name="programming_skill" 
+                                                   value="75" min="0" max="100" readonly>
+                                        </div>
+                                        <div class="col-md-3 mb-3">
+                                            <label for="communication_skill" class="form-label">Communication (0-100)</label>
+                                            <input type="range" class="form-range" id="communication_skill_range" min="0" max="100" value="75"
+                                                   oninput="document.getElementById('communication_skill').value = this.value">
+                                            <input type="number" class="form-control" id="communication_skill" name="communication_skill" 
+                                                   value="75" min="0" max="100" readonly>
+                                        </div>
+                                        <div class="col-md-3 mb-3">
+                                            <label for="analytical_skill" class="form-label">Analytical (0-100)</label>
+                                            <input type="range" class="form-range" id="analytical_skill_range" min="0" max="100" value="75"
+                                                   oninput="document.getElementById('analytical_skill').value = this.value">
+                                            <input type="number" class="form-control" id="analytical_skill" name="analytical_skill" 
+                                                   value="75" min="0" max="100" readonly>
+                                        </div>
+                                        <div class="col-md-3 mb-3">
+                                            <label for="leadership_skill" class="form-label">Leadership (0-100)</label>
+                                            <input type="range" class="form-range" id="leadership_skill_range" min="0" max="100" value="75"
+                                                   oninput="document.getElementById('leadership_skill').value = this.value">
+                                            <input type="number" class="form-control" id="leadership_skill" name="leadership_skill" 
+                                                   value="75" min="0" max="100" readonly>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Personal Information -->
+                                <div class="mb-4">
+                                    <h5 class="border-bottom pb-2">
+                                        <i class="fas fa-info-circle"></i> Personal Information
+                                    </h5>
+                                    <div class="row">
+                                        <div class="col-md-4 mb-3">
+                                            <label for="stream" class="form-label">Academic Stream</label>
+                                            <select class="form-select" id="stream" name="stream" required>
+                                                <option value="Science" selected>Science</option>
+                                                <option value="Commerce">Commerce</option>
+                                                <option value="Arts">Arts</option>
+                                                <option value="Vocational">Vocational</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-md-4 mb-3">
+                                            <label for="personality_type" class="form-label">Personality Type</label>
+                                            <select class="form-select" id="personality_type" name="personality_type" required>
+                                                <option value="Analytical" selected>Analytical</option>
+                                                <option value="Creative">Creative</option>
+                                                <option value="Social">Social</option>
+                                                <option value="Enterprising">Enterprising</option>
+                                                <option value="Conventional">Conventional</option>
+                                                <option value="Realistic">Realistic</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-md-4 mb-3">
+                                            <label for="extracurricular_hours" class="form-label">
+                                                Extracurricular Hours/Week
+                                            </label>
+                                            <input type="number" class="form-control" id="extracurricular_hours" name="extracurricular_hours"
+                                                   value="12" min="0" max="40" step="0.5" required>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-md-6 mb-3">
+                                            <label class="form-label">Internship Experience</label>
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="radio" name="internship_experience" 
+                                                       id="internship_yes" value="yes" checked>
+                                                <label class="form-check-label" for="internship_yes">Yes</label>
+                                            </div>
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="radio" name="internship_experience" 
+                                                       id="internship_no" value="no">
+                                                <label class="form-check-label" for="internship_no">No</label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Submit Button -->
+                                <div class="text-center">
+                                    <button type="submit" class="btn btn-primary btn-lg px-5">
+                                        <i class="fas fa-chart-line"></i> Predict My Career
+                                    </button>
+                                    <button type="button" class="btn btn-outline-secondary btn-lg px-5 ms-2" onclick="fillSampleData()">
+                                        <i class="fas fa-vial"></i> Fill Sample Data
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        function fillSampleData() {
+            // Academic
+            document.getElementById('gpa').value = '8.5';
+            document.getElementById('math_score').value = '85';
+            document.getElementById('science_score').value = '82';
+            document.getElementById('english_score').value = '78';
+            document.getElementById('computer_score').value = '90';
+            document.getElementById('social_score').value = '75';
+            
+            // Aptitude
+            document.getElementById('logical_reasoning').value = '88';
+            document.getElementById('logical_reasoning_range').value = '88';
+            document.getElementById('verbal_ability').value = '76';
+            document.getElementById('verbal_ability_range').value = '76';
+            document.getElementById('quantitative_aptitude').value = '82';
+            document.getElementById('quantitative_aptitude_range').value = '82';
+            
+            // Personality
+            document.getElementById('openness').value = '85';
+            document.getElementById('openness_range').value = '85';
+            document.getElementById('conscientiousness').value = '78';
+            document.getElementById('conscientiousness_range').value = '78';
+            document.getElementById('extraversion').value = '65';
+            document.getElementById('extraversion_range').value = '65';
+            document.getElementById('agreeableness').value = '72';
+            document.getElementById('agreeableness_range').value = '72';
+            document.getElementById('neuroticism').value = '35';
+            document.getElementById('neuroticism_range').value = '35';
+            
+            // Interests
+            document.getElementById('interest_tech').value = '92';
+            document.getElementById('interest_tech_range').value = '92';
+            document.getElementById('interest_business').value = '68';
+            document.getElementById('interest_business_range').value = '68';
+            document.getElementById('interest_creative').value = '45';
+            document.getElementById('interest_creative_range').value = '45';
+            document.getElementById('interest_science').value = '75';
+            document.getElementById('interest_science_range').value = '75';
+            
+            // Skills
+            document.getElementById('programming_skill').value = '88';
+            document.getElementById('programming_skill_range').value = '88';
+            document.getElementById('communication_skill').value = '72';
+            document.getElementById('communication_skill_range').value = '72';
+            document.getElementById('analytical_skill').value = '85';
+            document.getElementById('analytical_skill_range').value = '85';
+            document.getElementById('leadership_skill').value = '68';
+            document.getElementById('leadership_skill_range').value = '68';
+            
+            // Personal
+            document.getElementById('extracurricular_hours').value = '12';
+            document.getElementById('stream').value = 'Science';
+            document.getElementById('personality_type').value = 'Analytical';
+            document.getElementById('internship_yes').checked = true;
+        }
+    </script>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

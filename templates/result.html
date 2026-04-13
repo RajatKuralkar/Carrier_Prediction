@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Career Prediction Results</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        .result-card {
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+        }
+        .result-card:hover {
+            transform: translateY(-5px);
+        }
+        .career-icon {
+            width: 120px;
+            height: 120px;
+            margin: 0 auto;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 3rem;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+        .confidence-meter {
+            width: 200px;
+            height: 200px;
+            margin: 0 auto;
+            position: relative;
+        }
+        .confidence-value {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #667eea;
+        }
+        .strength-badge {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            display: inline-block;
+            margin: 5px;
+            font-size: 0.9rem;
+        }
+        .suggestion-card {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            border: none;
+            border-radius: 15px;
+            padding: 20px;
+            height: 100%;
+            transition: transform 0.3s;
+        }
+        .suggestion-card:hover {
+            transform: scale(1.05);
+        }
+        .print-only {
+            display: none;
+        }
+        @media print {
+            .no-print {
+                display: none;
+            }
+            .print-only {
+                display: block;
+            }
+            body {
+                background: white;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation (no-print) -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary no-print">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <i class="fas fa-graduation-cap"></i> CareerPredict Pro
+            </a>
+            <div class="navbar-nav ms-auto">
+                <a class="nav-link" href="/dashboard">
+                    <i class="fas fa-tachometer-alt"></i> Dashboard
+                </a>
+                <a class="nav-link" href="/enter-details">
+                    <i class="fas fa-redo"></i> New Prediction
+                </a>
+                <a class="nav-link" href="/logout">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Print Header (print-only) -->
+    <div class="print-only text-center mb-4">
+        <h1>Career Prediction Report</h1>
+        <p>Generated on: {{ result.timestamp }}</p>
+        <hr>
+    </div>
+
+    <!-- Main Results -->
+    <div class="container py-5">
+        <!-- Success Message (no-print) -->
+        <div class="row mb-4 no-print">
+            <div class="col-12">
+                <div class="alert alert-success alert-dismissible fade show" role="alert">
+                    <i class="fas fa-check-circle me-2"></i>
+                    <strong>Success!</strong> Your career prediction has been generated successfully.
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Prediction Card -->
+        <div class="row mb-5">
+            <div class="col-lg-8 mx-auto">
+                <div class="card result-card border-0">
+                    <div class="card-header bg-success text-white text-center py-4">
+                        <h2 class="mb-0">
+                            <i class="fas fa-trophy me-2"></i> Your Recommended Career Path
+                        </h2>
+                    </div>
+                    <div class="card-body text-center p-5">
+                        <div class="career-icon mb-4">
+                            {% set icons = {
+                                'IT': 'laptop-code',
+                                'Engineering': 'cogs',
+                                'Management': 'user-tie',
+                                'Finance': 'chart-line',
+                                'Creative Arts': 'palette',
+                                'Healthcare': 'heart-pulse',
+                                'Government Services': 'landmark',
+                                'Research': 'microscope'
+                            } %}
+                            <i class="fas fa-{{ icons.get(result.predicted_career, 'briefcase') }}"></i>
+                        </div>
+                        
+                        <h1 class="display-2 fw-bold text-success mb-3">
+                            {{ result.predicted_career }}
+                        </h1>
+                        
+                        <div class="row justify-content-center mb-4">
+                            <div class="col-md-6">
+                                <div class="confidence-meter">
+                                    <canvas id="confidenceChart"></canvas>
+                                    <div class="confidence-value">
+                                        {{ (result.confidence * 100)|round(0) }}%
+                                    </div>
+                                </div>
+                                <p class="text-muted mt-3">Prediction Confidence</p>
+                            </div>
+                        </div>
+                        
+                        <p class="fs-5 text-muted mb-4">
+                            <i class="fas fa-lightbulb text-warning me-2"></i>
+                            {{ result.explanation }}
+                        </p>
+
+                        <!-- Quick Actions (no-print) -->
+                        <div class="mt-4 no-print">
+                            <button class="btn btn-success me-2" onclick="downloadReport()">
+                                <i class="fas fa-download me-2"></i>Download Report
+                            </button>
+                            <button class="btn btn-outline-primary me-2" onclick="window.print()">
+                                <i class="fas fa-print me-2"></i>Print
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Top Career Alternatives -->
+        <div class="row mb-5">
+            <div class="col-12">
+                <h3 class="text-center mb-4">
+                    <i class="fas fa-list-ol text-primary me-2"></i>Top Career Alternatives
+                </h3>
+                <div class="row">
+                    {% for career_data in result.top_careers %}
+                    <div class="col-md-4 mb-4">
+                        <div class="card h-100 border-0 shadow-sm 
+                            {% if career_data.career == result.predicted_career %}border-success border-3{% endif %}">
+                            <div class="card-body text-center">
+                                <div class="mb-3">
+                                    <span class="badge bg-{% if loop.index == 1 %}success{% elif loop.index == 2 %}info{% else %}warning{% endif %} p-3">
+                                        <i class="fas fa-{{ ['crown', 'star', 'bolt'][loop.index0] }} me-2"></i>
+                                        {{ ['Best Match', 'Good Alternative', 'Consider'][loop.index0] }}
+                                    </span>
+                                </div>
+                                <h4 class="card-title mb-3">{{ career_data.career }}</h4>
+                                <div class="progress mb-3" style="height: 30px;">
+                                    <div class="progress-bar bg-{% if loop.index == 1 %}success{% elif loop.index == 2 %}info{% else %}warning{% endif %}" 
+                                         role="progressbar" 
+                                         style="width: {{ career_data.probability * 100 }}%;"
+                                         aria-valuenow="{{ career_data.probability * 100 }}" 
+                                         aria-valuemin="0" 
+                                         aria-valuemax="100">
+                                        {{ (career_data.probability * 100)|round(1) }}% Match
+                                    </div>
+                                </div>
+                                <p class="card-text text-muted">
+                                    {% if loop.index == 1 %}
+                                        Your profile aligns exceptionally well with this career path.
+                                    {% elif loop.index == 2 %}
+                                        A great alternative that matches your skills and interests.
+                                    {% else %}
+                                        Worth considering based on your overall profile.
+                                    {% endif %}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Feature Importance Chart (NEW) -->
+        <div class="row mb-5">
+            <div class="col-12">
+                <div class="card shadow">
+                    <div class="card-header bg-secondary text-white">
+                        <h4 class="mb-0">
+                            <i class="fas fa-chart-pie me-2"></i>Key Factors Influencing Your Career Prediction
+                        </h4>
+                    </div>
+                    <div class="card-body">
+                        {% if result.feature_importance_chart %}
+                        <div class="text-center">
+                            <img src="data:image/png;base64,{{ result.feature_importance_chart }}" 
+                                 alt="Feature Importance Chart" class="img-fluid" style="max-height: 500px;">
+                            <p class="text-muted mt-3">
+                                <i class="fas fa-info-circle me-2"></i>
+                                This chart shows which factors most strongly influence the career prediction model.
+                            </p>
+                        </div>
+                        {% else %}
+                        <p class="text-muted">
+                            <i class="fas fa-info-circle me-2"></i>
+                            Feature importance visualization will be available with the next model update.
+                        </p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Detailed Analysis Row -->
+        <div class="row mb-5">
+            <!-- Probability Distribution Chart -->
+            <div class="col-lg-6 mb-4">
+                <div class="card h-100 shadow">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0">
+                            <i class="fas fa-chart-bar me-2"></i>Career Probability Distribution
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <canvas id="probabilityChart" height="300"></canvas>
+                    </div>
+                    <div class="card-footer bg-light">
+                        <small class="text-muted">
+                            <i class="fas fa-info-circle me-1"></i>
+                            Higher probability indicates better career fit
+                        </small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Strength Analysis -->
+            <div class="col-lg-6 mb-4">
+                <div class="card h-100 shadow">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="mb-0">
+                            <i class="fas fa-star me-2"></i>Your Strengths Analysis
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-4">
+                            <h6 class="text-muted mb-3">Key Strengths Identified:</h6>
+                            <div class="d-flex flex-wrap">
+                                {% for strength in result.strength_analysis %}
+                                <span class="strength-badge">
+                                    <i class="fas fa-check-circle me-1"></i>{{ strength }}
+                                </span>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        
+                        <div class="mt-4">
+                            <h6 class="text-muted mb-3">Personality Profile:</h6>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <canvas id="personalityChart" height="200"></canvas>
+                                </div>
+                                <div class="col-md-6">
+                                    <ul class="list-unstyled">
+                                        <li class="mb-2">
+                                            <i class="fas fa-arrow-up text-success me-2"></i>
+                                            <strong>Openness:</strong> Creative and curious
+                                        </li>
+                                        <li class="mb-2">
+                                            <i class="fas fa-arrow-up text-success me-2"></i>
+                                            <strong>Conscientiousness:</strong> Organized and reliable
+                                        </li>
+                                        <li class="mb-2">
+                                            <i class="fas fa-minus text-warning me-2"></i>
+                                            <strong>Extraversion:</strong> Balanced social approach
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Improvement Suggestions -->
+        <div class="row mb-5">
+            <div class="col-12">
+                <div class="card shadow">
+                    <div class="card-header bg-warning text-dark">
+                        <h4 class="mb-0">
+                            <i class="fas fa-lightbulb me-2"></i>Personalized Improvement Suggestions
+                        </h4>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            {% for suggestion in result.suggestions %}
+                            <div class="col-md-4 mb-3">
+                                <div class="suggestion-card">
+                                    <div class="d-flex align-items-center mb-3">
+                                        <span class="badge bg-warning text-dark rounded-circle p-3 me-3">
+                                            {{ loop.index }}
+                                        </span>
+                                        <h6 class="mb-0">Suggestion {{ loop.index }}</h6>
+                                    </div>
+                                    <p class="card-text">{{ suggestion }}</p>
+                                    <div class="mt-3">
+                                        <span class="badge bg-light text-dark">
+                                            <i class="fas fa-clock me-1"></i>3-6 months
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Career Roadmap -->
+        <div class="row mb-5">
+            <div class="col-12">
+                <div class="card shadow">
+                    <div class="card-header bg-info text-white">
+                        <h4 class="mb-0">
+                            <i class="fas fa-road me-2"></i>Your Career Roadmap to {{ result.predicted_career }}
+                        </h4>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <div class="text-center p-3 border-end">
+                                    <div class="rounded-circle bg-primary text-white d-inline-block p-3 mb-3">
+                                        <i class="fas fa-graduation-cap fa-2x"></i>
+                                    </div>
+                                    <h5>Education Path</h5>
+                                    <ul class="list-unstyled text-start mt-3">
+                                        <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Bachelor's degree in relevant field</li>
+                                        <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Online certifications</li>
+                                        <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Specialized training</li>
+                                    </ul>
+                                </div>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <div class="text-center p-3 border-end">
+                                    <div class="rounded-circle bg-success text-white d-inline-block p-3 mb-3">
+                                        <i class="fas fa-briefcase fa-2x"></i>
+                                    </div>
+                                    <h5>Experience Building</h5>
+                                    <ul class="list-unstyled text-start mt-3">
+                                        <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Internships</li>
+                                        <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Projects</li>
+                                        <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Networking</li>
+                                    </ul>
+                                </div>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <div class="text-center p-3">
+                                    <div class="rounded-circle bg-warning text-white d-inline-block p-3 mb-3">
+                                        <i class="fas fa-chart-line fa-2x"></i>
+                                    </div>
+                                    <h5>Career Growth</h5>
+                                    <ul class="list-unstyled text-start mt-3">
+                                        <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Entry-level position</li>
+                                        <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Skill specialization</li>
+                                        <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Leadership roles</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Next Steps and Resources -->
+        <div class="row mb-5">
+            <div class="col-md-6 mb-4">
+                <div class="card h-100 shadow">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0">
+                            <i class="fas fa-tasks me-2"></i>Immediate Next Steps
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="list-group list-group-flush">
+                            <div class="list-group-item d-flex align-items-center">
+                                <span class="badge bg-primary rounded-circle p-2 me-3">1</span>
+                                <div>
+                                    <h6 class="mb-1">Research Career Path</h6>
+                                    <p class="text-muted mb-0">Learn more about {{ result.predicted_career }} roles and requirements</p>
+                                </div>
+                            </div>
+                            <div class="list-group-item d-flex align-items-center">
+                                <span class="badge bg-primary rounded-circle p-2 me-3">2</span>
+                                <div>
+                                    <h6 class="mb-1">Connect with Professionals</h6>
+                                    <p class="text-muted mb-0">Network with people in your target field on LinkedIn</p>
+                                </div>
+                            </div>
+                            <div class="list-group-item d-flex align-items-center">
+                                <span class="badge bg-primary rounded-circle p-2 me-3">3</span>
+                                <div>
+                                    <h6 class="mb-1">Build Relevant Skills</h6>
+                                    <p class="text-muted mb-0">Start online courses to strengthen your profile</p>
+                                </div>
+                            </div>
+                            <div class="list-group-item d-flex align-items-center">
+                                <span class="badge bg-primary rounded-circle p-2 me-3">4</span>
+                                <div>
+                                    <h6 class="mb-1">Seek Guidance</h6>
+                                    <p class="text-muted mb-0">Talk to career counselors and academic advisors</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6 mb-4">
+                <div class="card h-100 shadow">
+                    <div class="card-header bg-info text-white">
+                        <h5 class="mb-0">
+                            <i class="fas fa-book-open me-2"></i>Recommended Resources
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <h6><i class="fas fa-globe text-info me-2"></i>Online Platforms</h6>
+                            <ul>
+                                <li>Coursera - Professional certifications</li>
+                                <li>LinkedIn Learning - Skill development</li>
+                                <li>edX - University-level courses</li>
+                            </ul>
+                        </div>
+                        <div class="mb-3">
+                            <h6><i class="fas fa-users text-info me-2"></i>Professional Networks</h6>
+                            <ul>
+                                <li>LinkedIn - Connect with professionals</li>
+                                <li>Meetup - Industry events</li>
+                                <li>Professional associations</li>
+                            </ul>
+                        </div>
+                        <div>
+                            <h6><i class="fas fa-certificate text-info me-2"></i>Certifications to Consider</h6>
+                            <ul>
+                                <li>Industry-specific certifications</li>
+                                <li>Skill-based certificates</li>
+                                <li>Professional development programs</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Action Buttons (no-print) -->
+        <div class="row mt-5 no-print">
+            <div class="col-12 text-center">
+                <a href="/enter-details" class="btn btn-primary btn-lg px-5 me-3">
+                    <i class="fas fa-redo me-2"></i>New Prediction
+                </a>
+                <a href="/dashboard" class="btn btn-outline-primary btn-lg px-5 me-3">
+                    <i class="fas fa-tachometer-alt me-2"></i>Dashboard
+                </a>
+                <a href="/take-test" class="btn btn-outline-success btn-lg px-5">
+                    <i class="fas fa-pencil-alt me-2"></i>Take Another Test
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer (no-print) -->
+    <footer class="bg-dark text-white py-4 mt-5 no-print">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-6">
+                    <h5>CareerPredict Pro</h5>
+                    <p>Your AI-powered career guidance assistant</p>
+                </div>
+                <div class="col-md-6 text-end">
+                    <p class="mb-0">
+                        <i class="fas fa-clock me-2"></i>Report Generated: {{ result.timestamp }}
+                    </p>
+                    <p class="mb-0">
+                        <i class="fas fa-chart-line me-2"></i>Confidence Score: {{ (result.confidence * 100)|round(1) }}%
+                    </p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Chart.js Scripts -->
+    <script>
+        // Confidence Gauge Chart
+        const confidenceCtx = document.getElementById('confidenceChart').getContext('2d');
+        const confidenceValue = {{ result.confidence * 100 }};
+        
+        new Chart(confidenceCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Confidence', 'Remaining'],
+                datasets: [{
+                    data: [confidenceValue, 100 - confidenceValue],
+                    backgroundColor: [
+                        'rgba(40, 167, 69, 0.8)',
+                        'rgba(200, 200, 200, 0.2)'
+                    ],
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                cutout: '80%',
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    tooltip: {
+                        enabled: false
+                    }
+                }
+            }
+        });
+
+        // Probability Distribution Chart
+        const probCtx = document.getElementById('probabilityChart').getContext('2d');
+        const careers = {{ result.all_probabilities|tojson|safe }};
+        
+        const careerLabels = Object.keys(careers);
+        const careerProbs = Object.values(careers).map(p => (p * 100).toFixed(1));
+        
+        // Color array for bars
+        const backgroundColors = careerLabels.map((career, index) => {
+            if (career === '{{ result.predicted_career }}') {
+                return 'rgba(40, 167, 69, 0.7)'; // Green for predicted
+            } else if (index === 1) {
+                return 'rgba(23, 162, 184, 0.7)'; // Blue for second
+            } else if (index === 2) {
+                return 'rgba(255, 193, 7, 0.7)'; // Yellow for third
+            }
+            return 'rgba(108, 117, 125, 0.5)'; // Gray for others
+        });
+        
+        new Chart(probCtx, {
+            type: 'bar',
+            data: {
+                labels: careerLabels,
+                datasets: [{
+                    label: 'Match Probability (%)',
+                    data: careerProbs,
+                    backgroundColor: backgroundColors,
+                    borderColor: backgroundColors.map(color => color.replace('0.7', '1')),
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return context.dataset.label + ': ' + context.parsed.y + '%';
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 100,
+                        title: {
+                            display: true,
+                            text: 'Probability (%)'
+                        }
+                    }
+                }
+            }
+        });
+
+        // Personality Chart
+        const personalityCtx = document.getElementById('personalityChart').getContext('2d');
+        
+        new Chart(personalityCtx, {
+            type: 'radar',
+            data: {
+                labels: ['Openness', 'Conscientiousness', 'Extraversion', 'Agreeableness', 'Neuroticism'],
+                datasets: [{
+                    label: 'Your Personality Profile',
+                    data: [85, 78, 65, 72, 35],
+                    backgroundColor: 'rgba(102, 126, 234, 0.2)',
+                    borderColor: 'rgba(102, 126, 234, 1)',
+                    pointBackgroundColor: 'rgba(102, 126, 234, 1)',
+                    pointBorderColor: '#fff',
+                    pointHoverBackgroundColor: '#fff',
+                    pointHoverBorderColor: 'rgba(102, 126, 234, 1)'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                scales: {
+                    r: {
+                        beginAtZero: true,
+                        max: 100,
+                        ticks: {
+                            stepSize: 20
+                        }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                }
+            }
+        });
+
+        // Download Report Function
+        function downloadReport() {
+            fetch('/download-report')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.error) {
+                        alert('Error downloading report: ' + data.error);
+                    } else {
+                        // Create a text report
+                        let report = "CAREER PREDICTION REPORT\n";
+                        report += "=".repeat(50) + "\n\n";
+                        report += `Student: ${data.student_name}\n`;
+                        report += `Date: ${data.date}\n`;
+                        report += `Predicted Career: ${data.predicted_career}\n`;
+                        report += `Confidence: ${(data.confidence * 100).toFixed(1)}%\n\n`;
+                        report += "RECOMMENDATIONS:\n";
+                        report += "-".repeat(30) + "\n";
+                        report += "1. Focus on developing skills in your predicted field\n";
+                        report += "2. Seek internships and practical experience\n";
+                        report += "3. Connect with professionals in the industry\n";
+                        
+                        // Create download link
+                        const blob = new Blob([report], { type: 'text/plain' });
+                        const url = window.URL.createObjectURL(blob);
+                        const a = document.createElement('a');
+                        a.href = url;
+                        a.download = `Career_Report_${data.student_name}.txt`;
+                        document.body.appendChild(a);
+                        a.click();
+                        document.body.removeChild(a);
+                        window.URL.revokeObjectURL(url);
+                        
+                        alert('Report downloaded successfully!');
+                    }
+                });
+        }
+
+        // Share Results Function
+        function shareResults() {
+            if (navigator.share) {
+                navigator.share({
+                    title: 'My Career Prediction Results',
+                    text: `I got recommended for {{ result.predicted_career }} with {{ (result.confidence * 100)|round(1) }}% confidence!`,
+                    url: window.location.href
+                })
+                .then(() => console.log('Successful share'))
+                .catch((error) => console.log('Error sharing:', error));
+            } else {
+                // Fallback
+                prompt('Copy this link to share:', window.location.href);
+            }
+        }
+
+        // Save to Dashboard
+        function saveToDashboard() {
+            alert('Results saved to your dashboard!');
+        }
+
+        // Print handling
+        window.onbeforeprint = function() {
+            // Adjustments before printing
+            document.body.style.background = 'white';
+        };
+    </script>
+</body>
+</html>

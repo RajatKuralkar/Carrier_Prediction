@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aptitude Test - Career Prediction System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        .question-card {
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+            padding: 20px;
+        }
+        .timer {
+            position: sticky;
+            top: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid py-4">
+        <div class="row">
+            <div class="col-md-9">
+                <h2 class="mb-4">
+                    <i class="fas fa-pencil-alt"></i> Aptitude Assessment Test
+                </h2>
+                
+                <div id="testContainer">
+                    <!-- Questions will be loaded here -->
+                </div>
+                
+                <button class="btn btn-success btn-lg mt-3" onclick="submitTest()">
+                    Submit Test
+                </button>
+            </div>
+            
+            <div class="col-md-3">
+                <div class="timer">
+                    <h3>Time Remaining</h3>
+                    <h2 id="timer">30:00</h2>
+                    <div class="progress mt-3">
+                        <div id="progressBar" class="progress-bar" style="width: 100%"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        let timeLeft = 1800; // 30 minutes in seconds
+        let currentQuestion = 0;
+        let answers = {};
+        
+        const questions = [
+            {
+                type: 'logical',
+                question: 'Which number should come next in the series? 2, 6, 12, 20, ?',
+                options: ['28', '30', '32', '36'],
+                correct: 28
+            },
+            {
+                type: 'logical',
+                question: 'All engineers are problem solvers. Some problem solvers are creative. therefore:',
+                options: ['All engineers are creative', 'Some engineers may be creative', 'No engineer is creative', 'None of these'],
+                correct: 'Some engineers may be creative'
+            },
+            {
+                type: 'logical',
+                question: 'Find the missing number: 3, 9, 27, 81, ?',
+                options: ['162', '243', '324', '405'],
+                correct: 243
+            },
+            {
+                type: 'logical',
+                question: 'A is father of B.  B is sister of C.  C is mother of D.  How is A related to D ?',
+                options: ['Grandfather', 'Uncle', 'Brother', 'Cousin'],
+                correct: 'Grandfather'
+            },
+            {
+                type: 'logical',
+                question: 'Ravi walks 4 km east, then 3 km north, then 4 km west. Where is he ?',
+                options: ['3 km north', '3 km south', '4 km north', 'Starting point'],
+                correct: '3 km north'
+            },
+            {
+                type: 'logical',
+                question: 'Teacher : School :: Doctor : ?',
+                options: ['Hospital', 'Clinic', 'Patient', 'Nurse'],
+                correct: 'Hospital'
+            },
+            {
+                type: 'logical',
+                question: 'Odd one out.   Apple, Banana, Mango, Carrot.',
+                options: ['Apple', 'Banana', 'Mango', 'Carrot'],
+                correct: 'Carrot'
+            },
+            {
+                type: 'logical',
+                question: 'If 6 becomes 9 in mirror, what will 2 become ?',
+                options: ['2', '5', '7', 'None'],
+                correct: 2
+            },
+            {
+                type: 'logical',
+                question: 'If 1st January is Sunday, what day is 1st February ?',
+                options: ['Tuesday', 'Wednesday', 'Thursday', 'Friday'],
+                correct: 'Wednesday'
+            },
+            {
+                type: 'logical',
+                question: 'A, C, F, J, O, ?',
+                options: ['T', 'U', 'V', 'S'],
+                correct: 'U'
+            },
+            {
+                type: 'quantitative',
+                question: 'If a train travels 360 km in 4 hours, what is its speed in km/h?',
+                options: ['80', '85', '90', '95'],
+                correct: 90
+            },
+            {
+                type: 'quantitative',
+                question: 'Find the simple interest on 2000/- at 5% per annum for 3 years. ',
+                options: ['250/-', '300/-', '350/-', '400/-'],
+                correct: 90
+            },
+            {
+                type: 'quantitative',
+                question: 'If A completes work in 10 days, how many days will A and B together take in B alone completes in 15 days ?',
+                options: ['6', '7', '8', '5'],
+                correct: 6
+            },
+            {
+                type: 'quantitative',
+                question: 'A car travels 60 km in 1.5 hours. What is its speed ?',
+                options: ['30 km/hr', '40 km/hr', '45 km/hr', '50 km/hr'],
+                correct: '40 km/hr'
+            },
+            {
+                type: 'quantitative',
+                question: 'Find the HCF of 24 and 36',
+                options: ['6', '8', '10', '12'],
+                correct: 12
+            },
+            {
+                type: 'quantitative',
+                question: 'If 2x + 5 = 15, find x.',
+                options: ['4', '5', '6', '7'],
+                correct: 5
+            },
+            {
+                type: 'quantitative',
+                question: 'Father is 3 times son age. Son is 10 years old. Father age ?',
+                options: ['25', '30', '35', '40'],
+                correct: 30
+            },
+            {
+                type: 'quantitative',
+                question: '(5 * 6) + (8 / 4)',
+                options: ['32', '30', '34', '28'],
+                correct: 32
+            },
+            {
+                type: 'quantitative',
+                question: 'What is 25% of 480 ?',
+                options: ['100', '110', '120', '130'],
+                correct: 120
+            },
+            {
+                type: 'quantitative',
+                question: 'If speed increases by 20%, what happens to time (same distance) ?',
+                options: ['Increases', 'Decreases', 'Same', 'Doubles'],
+                correct: 'Decreases'
+            },
+            {
+                type: 'verbal',
+                question: 'Which word is the opposite of "ANCIENT"?',
+                options: ['Old', 'Modern', 'Historic', 'Aged'],
+                correct: 'Modern'
+            },
+            {
+                type: 'verbal',
+                question: 'Identify the error : "He do not like coffee."',
+                options: ['He', 'do', 'not', 'like'],
+                correct: 'do'
+            },
+            {
+                type: 'verbal',
+                question: 'He succeeded because he was very ____.',
+                options: ['lazy', 'careless', 'dedicated', 'weak'],
+                correct: 'dedicated'
+            },
+            {
+                type: 'verbal',
+                question: 'Opposite of "Honest":',
+                options: ['Truthful', 'Loyal', 'Dishonest', 'Kind'],
+                correct: 'Dishonest'
+            },
+            {
+                type: 'verbal',
+                question: '"Optimistic" means:',
+                options: ['Positive thinking', 'Negaive thinking', 'Sad', 'Angry'],
+                correct: 'Positive thinking'
+            },
+            {
+                type: 'verbal',
+                question: '"Break the ice" means:',
+                options: ['Break something', 'Start conversation', 'Stop talking', 'Fight'],
+                correct: 'Start conversation'
+            },
+            {
+                type: 'verbal',
+                question: 'He is good _____ mathematics.',
+                options: ['in', 'on', 'at', 'for'],
+                correct: 'at'
+            },
+            {
+                type: 'verbal',
+                question: 'Active to Passive. "They completed the project."',
+                options: ['The project was completed by them.', 'The Project completed them.', 'They were completed by project.', 'Project is completed.'],
+                correct: 'The project was completed by them.'
+            },
+            {
+                type: 'verbal',
+                question: 'Choose correct sentence: ',
+                options: ['She have completed the work.', 'She has completed the work.', 'She had completed the work yesterday.', 'She completing the work.'],
+                correct: 'She has completed the work.'
+            },
+            {
+                type: 'verbal',
+                question: 'Choose the antonym of "Expand":',
+                options: ['Increase', 'Enlarge', 'Reduce', 'Grow'],
+                correct: 'Reduce'
+            }
+        ];
+        
+        function displayQuestions() {
+            let html = '';
+            questions.forEach((q, index) => {
+                html += `
+                    <div class="question-card" id="q${index}">
+                        <h5>Question ${index + 1} (${q.type})</h5>
+                        <p class="mb-3">${q.question}</p>
+                        <div class="row">
+                            ${q.options.map((opt, optIndex) => `
+                                <div class="col-md-6 mb-2">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" 
+                                               name="q${index}" id="q${index}o${optIndex}" 
+                                               value="${opt}" onchange="saveAnswer(${index}, '${opt}')">
+                                        <label class="form-check-label" for="q${index}o${optIndex}">
+                                            ${opt}
+                                        </label>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            });
+            document.getElementById('testContainer').innerHTML = html;
+        }
+        
+        function saveAnswer(question, answer) {
+            answers[question] = answer;
+        }
+        
+        function updateTimer() {
+            const minutes = Math.floor(timeLeft / 60);
+            const seconds = timeLeft % 60;
+            document.getElementById('timer').textContent = 
+                `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            
+            const progress = (timeLeft / 1800) * 100;
+            document.getElementById('progressBar').style.width = progress + '%';
+            
+            if (timeLeft > 0) {
+                timeLeft--;
+            } else {
+                submitTest();
+            }
+        }
+        
+        function calculateScore() {
+            let correct = 0;
+            questions.forEach((q, index) => {
+                if (answers[index] == q.correct) {
+                    correct++;
+                }
+            });
+            return (correct / questions.length) * 100;
+        }
+        
+        function submitTest() {
+            const score = calculateScore();
+            
+            fetch('/submit-test', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    test_type: 'aptitude',
+                    score: score
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                alert(`Test completed! Your score: ${score.toFixed(1)}%`);
+                window.location.href = '/dashboard';
+            });
+        }
+        
+        // Initialize
+        displayQuestions();
+        setInterval(updateTimer, 1000);
+    </script>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
